@@ -75,6 +75,11 @@ won't update over it. To keep your history, open **Menu > Stats > Export CSV** b
   turn it off in the Menu.
 - **Look.** The Menu has a colour theme and a black-and-white one. Both follow your phone's light or dark
   mode.
+- **Widget.** Add **Still Time** from your home screen's widget list. It shows what the timer is doing, with the
+  time left counting down during focus and breaks, and today's finished sessions.
+  - **Start focus** (or **Start routine**) opens the app and starts, as tapping the circle does.
+  - **Done** closes a finished session.
+  - While the timer runs, the button opens the app. Giving up stays something you do in the app.
 
 ## Install on your watch (optional)
 

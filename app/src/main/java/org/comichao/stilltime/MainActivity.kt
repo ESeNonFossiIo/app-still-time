@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
         if (Build.VERSION.SDK_INT >= 33) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
+        if (savedInstanceState == null) startFromWidget(intent)
         setContent {
             var mode by remember { mutableStateOf(Timer.themeMode(this)) }
             // The phase is real state: it moves finished phases along, and anything that depends on
@@ -91,6 +92,20 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        startFromWidget(intent)
+    }
+
+    /** The widget's Start: begin what the big circle would (the chosen routine or one focus session), once. */
+    private fun startFromWidget(intent: Intent?) {
+        if (intent?.action != StillTimeWidget.ACTION_START) return
+        intent.action = null
+        if (Timer.phase(this) != Phase.IDLE) return
+        val routine = Timer.selectedRoutine(this)?.takeIf { Timer.useRoutine(this) }
+        if (routine != null) Timer.startRoutine(this, routine) else Timer.start(this)
     }
 }
 
@@ -357,7 +372,7 @@ private fun clockText(c: Context, phase: Phase, now: Long, idleMinutes: Int): St
 }
 
 /** "Step 3 of 8 · " while a routine runs, else nothing. */
-private fun routinePrefix(c: Context) =
+internal fun routinePrefix(c: Context) =
     if (Timer.inRoutine(c)) "Step ${Timer.routineIndex(c) + 1} of ${Timer.routineSteps(c).size} · " else ""
 
 /** While a routine runs: its steps as a bar with the current one bright, and what comes next. */
@@ -378,7 +393,8 @@ private fun RoutineProgress() {
     }
 }
 
-private fun phaseLabel(c: Context, phase: Phase) = when (phase) {
+/** What the timer is doing, in a few words (the home screen and the widget). */
+internal fun phaseLabel(c: Context, phase: Phase) = when (phase) {
     Phase.IDLE -> "Ready"
     Phase.FOCUS -> routinePrefix(c) + "Focus · ${Timer.currentCategory(c).ifEmpty { "Uncategorized" }}"
     Phase.BREAK -> routinePrefix(c) + "Break"

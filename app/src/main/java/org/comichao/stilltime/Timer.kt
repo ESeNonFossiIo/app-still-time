@@ -42,6 +42,7 @@ object Timer {
     fun setMinutes(c: Context, m: Int) {
         prefs(c).edit { putInt("minutes", m.coerceIn(MIN_MINUTES, MAX_MINUTES)) }
         WearSync.publish(c)
+        StillTimeWidget.update(c)
     }
 
     /** Whether a focus session takes over the screen. On by default. */
@@ -167,14 +168,14 @@ object Timer {
 
     /** Whether the home screen starts a routine (true) or a single focus session (false). */
     fun useRoutine(c: Context) = prefs(c).getBoolean("useRoutine", false)
-    fun setUseRoutine(c: Context, on: Boolean) = prefs(c).edit { putBoolean("useRoutine", on) }
+    fun setUseRoutine(c: Context, on: Boolean) { prefs(c).edit { putBoolean("useRoutine", on) }; StillTimeWidget.update(c) }
 
     /** The routine the home screen will start (its name; the first one if that was deleted). */
     fun selectedRoutine(c: Context): Routine? {
         val all = Routines.list(c)
         return all.firstOrNull { it.name == prefs(c).getString("routine", null) } ?: all.firstOrNull()
     }
-    fun selectRoutine(c: Context, name: String) = prefs(c).edit { putString("routine", name) }
+    fun selectRoutine(c: Context, name: String) { prefs(c).edit { putString("routine", name) }; StillTimeWidget.update(c) }
 
     /** A routine is running (its steps, the position in them and its name are saved with the timer). */
     fun inRoutine(c: Context) = !prefs(c).getString("rtSteps", "").isNullOrEmpty()
@@ -272,5 +273,6 @@ object Timer {
         // DONE has no alarm: its `end` is in the past and it waits for the user.
         if (end > 0 && phase != Phase.DONE) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, end, pi) else am.cancel(pi)
         WearSync.publish(c)
+        StillTimeWidget.update(c)
     }
 }

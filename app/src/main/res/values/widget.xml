@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_description">The timer at a glance: start a focus session and see the time left</string>
+    <!-- Black on white, like the app; values-night has white on black. -->
+    <color name="widget_bg">#FFFFFF</color>
+    <color name="widget_text">#000000</color>
+    <color name="widget_text_secondary">#5E5E5E</color>
+    <color name="widget_button">#000000</color>
+    <color name="widget_on_button">#FFFFFF</color>
+</resources>
