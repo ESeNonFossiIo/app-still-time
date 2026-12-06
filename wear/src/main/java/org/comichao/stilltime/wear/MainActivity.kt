@@ -1,11 +1,15 @@
 package org.comichao.stilltime.wear
 
+import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -93,6 +97,13 @@ class MainActivity : ComponentActivity() {
             override fun onExitAmbient() { ambient = false }
             override fun onUpdateAmbient() { tick = System.currentTimeMillis() }
         }))
+        // Android 13+: the ongoing-activity notification needs this permission. Ask once, on first open.
+        if (Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) {
+            registerForActivityResult(ActivityResultContracts.RequestPermission()) {}
+                .launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
         setContent { MaterialTheme { Watch(ambient, tick) } }
     }
 }

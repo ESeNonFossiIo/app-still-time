@@ -39,7 +39,13 @@ android {
             // -PidSuffix=.debug installs a copy next to the Play one (its own id and data); give the phone the same suffix.
             (project.findProperty("idSuffix") as String?)?.let { applicationIdSuffix = it }
         }
-        release { signingConfig = signingConfigs.getByName("release") }
+        release {
+            // R8: shrink and obfuscate. Play flags unobfuscated apps (DEX code optimization).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("release")
+        }
     }
 
     buildFeatures { compose = true }
@@ -62,5 +68,7 @@ dependencies {
     implementation("androidx.fragment:fragment:1.8.9")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.wear:wear:1.4.0")
+    // Ongoing Activity: shows the running timer on the watch face and as a launcher chip (Wear quality requirement).
+    implementation("androidx.wear:wear-ongoing:1.0.0")
     implementation("com.google.android.gms:play-services-wearable:20.0.1")
 }

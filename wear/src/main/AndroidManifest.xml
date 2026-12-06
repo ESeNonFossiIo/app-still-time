@@ -4,6 +4,8 @@
     <uses-feature android:name="android.hardware.type.watch" />
     <!-- Required for ambient mode. -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- The ongoing-activity notification shown while a focus or break runs. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
         android:allowBackup="true"
@@ -26,5 +28,18 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- Hears the phone's timer state even when the app is closed and keeps the Ongoing Activity in step. -->
+        <service
+            android:name=".OngoingService"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="com.google.android.gms.wearable.DATA_CHANGED" />
+                <data
+                    android:scheme="wear"
+                    android:host="*"
+                    android:path="/stilltime/state" />
+            </intent-filter>
+        </service>
     </application>
 </manifest>

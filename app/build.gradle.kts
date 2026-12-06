@@ -13,8 +13,8 @@ android {
         targetSdk = 37
         // A plain counter that `make bump` adds 1 to. Play remembers every code ever used, so never reuse or
         // lower it. See RELEASING.md before changing it.
-        versionCode = 10
-        versionName = "0.4.4"
+        versionCode = 11
+        versionName = "0.4.5"
     }
 
     signingConfigs {
@@ -32,7 +32,13 @@ android {
             // -PidSuffix=.debug installs a copy next to the Play one (its own id and data); give the watch the same suffix.
             (project.findProperty("idSuffix") as String?)?.let { applicationIdSuffix = it }
         }
-        release { signingConfig = signingConfigs.getByName("release") }
+        release {
+            // R8: shrink and obfuscate. Play flags unobfuscated apps (DEX code optimization).
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.getByName("release")
+        }
     }
 
     buildFeatures { compose = true }
