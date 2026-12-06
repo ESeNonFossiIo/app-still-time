@@ -46,7 +46,7 @@ Rules:
 
 ### Codes already used in Play (never reuse)
 
-- `org.comichao.stilltime`: `6` and `1006` (0.4.0), `7` and `1007` (0.4.1, uploaded 2026-11-02 to Closed testing - Alpha, phone and Wear OS), `8` and `1008` (0.4.2), `9` and `1009` (0.4.3, uploaded 2026-11-27 to Closed testing - Alpha, phone and Wear OS; drafts, not yet sent for review), `10` and `1010` (0.4.4, uploaded 2026-12-01 to Production, phone and Wear OS; sent for review, which restarted the watch's 1009 Production review; rejected 2026-12-06 for the Wear quality guideline "Missing ongoing activity"), `11` and `1011` (0.4.5, built 2026-12-06 with R8 and the watch Ongoing Activity; for Production, phone and Wear OS). Next free phone code: `12` (watch `1012`).
+- `org.comichao.stilltime`: `6` and `1006` (0.4.0), `7` and `1007` (0.4.1, uploaded 2026-11-02 to Closed testing - Alpha, phone and Wear OS), `8` and `1008` (0.4.2), `9` and `1009` (0.4.3, uploaded 2026-11-27 to Closed testing - Alpha, phone and Wear OS; drafts, not yet sent for review), `10` and `1010` (0.4.4, uploaded 2026-12-01 to Production, phone and Wear OS; sent for review, which restarted the watch's 1009 Production review; rejected 2026-12-06 for the Wear quality guideline "Missing ongoing activity"), `11` and `1011` (0.4.5, built with R8 and the watch Ongoing Activity; uploaded 2026-12-06 to Production, phone and Wear OS, and sent for review, replacing the rejected 0.4.4 changes). Next free phone code: `12` (watch `1012`).
 - `org.comichao.pomodoro` (old app): `4` and `1004` (0.3.0), `5` and `1005` (0.3.1).
 
 Add each code after it is uploaded.
