@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Branded launch: the launcher icon (white disc and tomato) at 48dp, centred on the black splash background.
+     The system draws this in a 288dp square: the 72dp box is the adaptive icon's visible circle (108dp canvas
+     scaled to 72dp), and the disc is two thirds of it, 48dp. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:left="120dp" android:top="120dp" android:right="120dp" android:bottom="120dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/ic_launcher_background" />
+        </shape>
+    </item>
+    <item
+        android:drawable="@drawable/ic_launcher_foreground"
+        android:left="108dp" android:top="108dp" android:right="108dp" android:bottom="108dp" />
+</layer-list>

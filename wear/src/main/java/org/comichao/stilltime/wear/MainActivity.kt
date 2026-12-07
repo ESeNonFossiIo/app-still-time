@@ -52,6 +52,7 @@ import com.google.android.gms.wearable.DataMapItem
 import com.google.android.gms.wearable.Wearable
 import kotlinx.coroutines.delay
 import androidx.core.net.toUri
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 
 private const val STATE = "/stilltime/state"
 private const val START = "/stilltime/start"
@@ -89,6 +90,7 @@ class MainActivity : ComponentActivity() {
     private var tick by mutableLongStateOf(0L)
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         // Supporting ambient mode is what keeps the app on screen (dimmed) instead of
         // being sent back to the watch face a few seconds after the wrist is lowered.

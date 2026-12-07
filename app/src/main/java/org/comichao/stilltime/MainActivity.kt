@@ -197,6 +197,8 @@ private fun MenuItem(title: String, subtitle: String, onClick: () -> Unit) {
 }
 
 @Suppress("DEPRECATION")
+private const val PRIVACY_POLICY_URL = "https://esenonfossiio.github.io/app-still-time/privacy.html"
+
 private fun appVersion(c: Context) = runCatching {
     val p = c.packageManager.getPackageInfo(c.packageName, 0)
     "v${p.versionName} (${p.versionCode})"
@@ -215,6 +217,12 @@ private fun SettingsScreen(
         MenuItem("Stats and session log", "Totals, categories, history and CSV export", onStats)
         MenuItem("Routines", "Focus and break steps that run one after another", onRoutines)
         MenuItem("Apps allowed during focus", "Their notifications are never snoozed", onApps)
+        MenuItem("Privacy policy", "Still Time collects no data. Opens the policy in your browser") {
+            try { c.startActivity(Intent(Intent.ACTION_VIEW, android.net.Uri.parse(PRIVACY_POLICY_URL))) }
+            catch (_: android.content.ActivityNotFoundException) {
+                android.widget.Toast.makeText(c, PRIVACY_POLICY_URL, android.widget.Toast.LENGTH_LONG).show()
+            }
+        }
         SectionHeader("Focus mode", Modifier.padding(horizontal = 16.dp))
         Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

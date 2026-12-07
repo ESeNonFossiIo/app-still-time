@@ -68,6 +68,7 @@ dependencies {
     implementation("androidx.fragment:fragment:1.8.9")
     implementation("androidx.core:core-ktx:1.19.1")
     implementation("androidx.wear:wear:1.4.0")
+    implementation("androidx.core:core-splashscreen:1.2.0")
     // Ongoing Activity: shows the running timer on the watch face and as a launcher chip (Wear quality requirement).
     implementation("androidx.wear:wear-ongoing:1.0.0")
     implementation("com.google.android.gms:play-services-wearable:20.0.1")
