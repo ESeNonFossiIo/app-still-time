@@ -32,6 +32,7 @@ KNOW YOUR HABITS
 ON YOUR WRIST (WEAR OS)
 • See the timer and tag from your phone on your watch
 • Start a session, give up or finish it from the watch
+• No phone nearby? The watch runs a focus timer on its own
 • Works with Wear OS 3 and newer
 
 PRIVATE BY DESIGN

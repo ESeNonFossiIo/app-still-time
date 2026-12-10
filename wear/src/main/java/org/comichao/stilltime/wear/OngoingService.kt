@@ -70,6 +70,7 @@ internal fun updateOngoing(c: Context, state: DataMap) {
         .setUsesChronometer(true)
         .setChronometerCountDown(true)
         .setWhen(endAt)
+        .setTimeoutAfter(endAt - System.currentTimeMillis())
         .setContentIntent(open)
 
     val status = Status.Builder()

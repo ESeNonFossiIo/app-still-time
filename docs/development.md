@@ -59,6 +59,11 @@ total length, category, focus minutes) every time it changes. The watch sends `/
 open. The phone declares a `stilltime_phone` capability so the watch can tell whether the phone app is installed
 and reachable. Both apps use the application id `org.comichao.stilltime` and must be signed with the same key.
 
+When no phone is reachable, the watch runs its own focus timer (`LocalTimer.kt`, using the phone's last known
+length and category): Start, Give up and Done all work, with the ongoing activity. Play's reviewers test on a watch
+without a paired phone, and a disabled button got version 1011 rejected. Standalone sessions are not logged on the
+phone.
+
 Install on a watch over wireless debugging (no store needed):
 
 1. Enable Developer options. On Wear OS: Settings > System > About > Versions, tap Build number 7 times. On a

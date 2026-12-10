@@ -64,7 +64,7 @@ private const val PHONE_CAPABILITY = "stilltime_phone"
 private fun stepOf(s: TimerState) = if (s.routineSteps > 0) " ${s.routineStep}/${s.routineSteps}" else ""
 
 /** What the phone last told us. The phone owns the timer. */
-private data class TimerState(
+internal data class TimerState(
     val phase: String,
     val endAt: Long,
     val totalMs: Long,
@@ -121,6 +121,9 @@ private fun Watch(ambient: Boolean, tick: Long) {
     var phoneNodes by remember { mutableStateOf<Set<String>>(emptySet()) }
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     val connected = phoneNodes.isNotEmpty()
+    // The watch runs its own timer when no phone is reachable, or until a session started here is dismissed.
+    var local by remember { mutableStateOf(LocalTimer.state(c)) }
+    val standalone = local != null || !connected
 
     DisposableEffect(Unit) {
         val data = Wearable.getDataClient(c)
@@ -128,13 +131,17 @@ private fun Watch(ambient: Boolean, tick: Long) {
             events.forEach { e ->
                 if (e.type == DataEvent.TYPE_CHANGED && e.dataItem.uri.path == STATE) {
                     state = DataMapItem.fromDataItem(e.dataItem).dataMap.toState()
+                        .also { LocalTimer.remember(c, it.minutes, it.category) }
                 }
             }
         }
         data.addListener(dataListener)
         // Show the last state we have, even before the phone answers.
         data.getDataItems("wear://*$STATE".toUri()).addOnSuccessListener { items ->
-            items.forEach { state = DataMapItem.fromDataItem(it).dataMap.toState() }
+            items.forEach {
+                state = DataMapItem.fromDataItem(it).dataMap.toState()
+                    .also { st -> LocalTimer.remember(c, st.minutes, st.category) }
+            }
             items.release()
         }
 
@@ -157,15 +164,23 @@ private fun Watch(ambient: Boolean, tick: Long) {
     // Every time the phone (re)appears, ask it for fresh state.
     LaunchedEffect(phoneNodes) { if (connected) send(c, phoneNodes, SYNC) }
     // Ambient updates arrive about once a minute while the loop below is throttled.
-    LaunchedEffect(tick) { now = System.currentTimeMillis() }
+    LaunchedEffect(tick) {
+        now = System.currentTimeMillis()
+        if (LocalTimer.settle(c, now)) local = LocalTimer.state(c)
+    }
     LaunchedEffect(Unit) {
         while (true) {
             now = System.currentTimeMillis()
+            if (LocalTimer.settle(c, now)) local = LocalTimer.state(c)
             delay(500)
         }
     }
 
-    val s = state
+    val s = when {
+        local != null -> local
+        !connected -> LocalTimer.idle(c)
+        else -> state
+    }
     val phase = s?.phase ?: "IDLE"
     val done = phase == "DONE"
     val running = phase == "FOCUS" || phase == "BREAK"
@@ -201,7 +216,7 @@ private fun Watch(ambient: Boolean, tick: Long) {
 
     Box(Modifier.fillMaxSize().background(bg), contentAlignment = Alignment.Center) {
         // The ring runs around the whole bezel.
-        BezelRing(progress, dim = !connected, ringColor = fg, trackColor = if (ambient) Color(0xFF222222) else if (done) Color(0xFFDDDDDD) else MaterialTheme.colors.surface)
+        BezelRing(progress, dim = false, ringColor = fg, trackColor = if (ambient) Color(0xFF222222) else if (done) Color(0xFFDDDDDD) else MaterialTheme.colors.surface)
 
         Column(
             Modifier.width(120.dp),
@@ -209,32 +224,34 @@ private fun Watch(ambient: Boolean, tick: Long) {
             verticalArrangement = Arrangement.Center,
         ) {
             when {
-                s == null && !connected -> Text("No phone", color = fg, style = MaterialTheme.typography.caption1, textAlign = TextAlign.Center)
                 s == null -> Text("Syncing…", color = fg, style = MaterialTheme.typography.caption1, textAlign = TextAlign.Center)
                 else -> {
                     Text(
                         when {
-                            !connected -> "Phone offline"
                             phase == "BREAK" -> "Break" + stepOf(s)
                             phase == "DONE" -> "Done · " + s.category.ifEmpty { "focus" }
                             phase == "FOCUS" -> s.category.ifEmpty { "Focus" } + stepOf(s)
                             else -> s.category.ifEmpty { "Ready" }
                         },
                         style = MaterialTheme.typography.caption1,
-                        color = if (connected) fg else Color(0xFFFF8A80),
+                        color = fg,
                         maxLines = 1,
                     )
                     Text(
                         clock,
                         fontSize = 38.sp,
                         fontWeight = FontWeight.Light,
-                        color = if (connected) fg else fg.copy(alpha = 0.5f),
+                        color = fg,
                     )
                     if (!ambient) Chip(
                         onClick = {
-                            send(c, phoneNodes, when (phase) { "IDLE" -> START; else -> STOP })
+                            if (standalone) {
+                                if (phase == "IDLE") LocalTimer.start(c) else LocalTimer.stop(c)
+                                local = LocalTimer.state(c)
+                            } else {
+                                send(c, phoneNodes, when (phase) { "IDLE" -> START; else -> STOP })
+                            }
                         },
-                        enabled = connected,
                         label = {
                             Text(
                                 when (phase) { "IDLE" -> "Start"; "FOCUS" -> "Give up"; "DONE" -> "Done"; else -> "Skip" },
